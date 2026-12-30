@@ -6,9 +6,10 @@ import { createElement, useEffect, useRef } from 'react'
 import { isPhone } from '@miorin/dsh-client-micro-ui/device'
 
 const slot = 'conversation.input.overlay'
-export const inject = ['slots']
+export const inject = ['slots'] satisfies (keyof Context)[]
+type PluginContext = Pick<Context, (typeof inject)[number]>
 
-export function apply(ctx: Context) {
+export function apply(ctx: PluginContext) {
   if (!isPhone(navigator)) return
   ctx.slots.inject(slot, () => ctx.slots.register({ name: slot, id: 'dsh-mobile-composer-focus' }, FocusGuard))
 }

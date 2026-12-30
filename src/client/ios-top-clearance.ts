@@ -43,7 +43,7 @@ const BAND = 16
 /** iOS Home Screen apps are the only WebKit surface that composites the effect. */
 const isHomeScreenApp = (nav: Navigator & { readonly standalone?: boolean }) => nav.standalone === true
 
-export function apply(ctx: Context): void {
+export function apply(ctx: Pick<Context, 'effect'>): void {
   if (!isPhone(navigator) || !isHomeScreenApp(navigator)) return
   ctx.effect(() => mountPluginStyle('dsh-ios-top-clearance', `@media (max-width: 767px) {
   #root {

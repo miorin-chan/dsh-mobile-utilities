@@ -12,8 +12,8 @@ declare module '@deepseek-ai/cordis' {
 
 /** Reattach a still-enabled row when the user re-enables the package root. */
 export function registerRow(row: Row) {
-  return (ctx: Context): void => {
-    ctx.inject(['mobileUtilities'], scope => {
+  return (ctx: Pick<Context, 'inject'>): void => {
+    ctx.inject(['mobileUtilities'], (scope: Pick<Context, 'mobileUtilities' | 'effect'>) => {
       scope.effect(() => scope.mobileUtilities.activate(row), `mobile-utilities: ${row}`)
     })
   }

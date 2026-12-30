@@ -24,10 +24,11 @@ import { STYLES } from './styles.js'
 
 const SLOT = 'conversation.composer.dock'
 
-export const inject = ['locale', 'slots']
+export const inject = ['locale', 'slots'] satisfies (keyof Context)[]
+type PluginContext = Pick<Context, (typeof inject)[number] | 'effect' | 'provide'>
 export const __test = { bindExpandedInteractions, shouldCollapseOnMaskClick }
 
-export function apply(ctx: Context): void {
+export function apply(ctx: PluginContext): void {
   if (!isPhone(navigator)) return
 
   // The first message can land before the active conversation's dock mounts.

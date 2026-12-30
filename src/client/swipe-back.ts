@@ -4,7 +4,8 @@ import type {} from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
 import { isPhone } from '@miorin/dsh-client-micro-ui/device'
 import { matchesMedia } from '@miorin/dsh-client-micro-ui/media'
 
-export const inject = ['layout', 'sidebarRight']
+export const inject = ['layout', 'sidebarRight'] satisfies (keyof Context)[]
+type PluginContext = Pick<Context, (typeof inject)[number] | 'effect'>
 
 const EDGE = 20
 const DISTANCE = 50
@@ -50,7 +51,7 @@ function backWithinPanel(panel: Element): boolean {
   return true
 }
 
-export function apply(ctx: Context): void {
+export function apply(ctx: PluginContext): void {
   if (!isPhone(window.navigator)) return
   // A browser tab with history behind it belongs to the system gesture.
   const standalone = (window.navigator as Navigator & { standalone?: boolean }).standalone === true

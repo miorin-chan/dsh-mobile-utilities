@@ -23,7 +23,7 @@ function readRows(data: string): Set<Row> | undefined {
   return new Set(value)
 }
 
-export function apply(ctx: Context): void {
+export function apply(ctx: Pick<Context, 'effect' | 'logger' | 'registry'>): void {
   if (!isPhone(navigator)) return
   ctx.effect(() => {
     const mounted = new Map<Row, Fiber>()

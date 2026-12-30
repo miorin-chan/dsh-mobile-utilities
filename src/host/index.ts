@@ -4,7 +4,7 @@ import { createLatestSseResponse, registerFetchRoute } from '@miorin/dsh-http-br
 import { ROWS_PATH, type Row } from '../lib/rows.js'
 
 /** Publish only this bundle's active subpaths, including rows mounted after the Client connects. */
-export function apply(ctx: Context): void {
+export function apply(ctx: Pick<Context, 'inject' | 'provide'>): void {
   const active = new Map<Row, symbol>()
   const listeners = new Set<() => void>()
   const notify = () => { for (const listener of listeners) listener() }
@@ -20,7 +20,7 @@ export function apply(ctx: Context): void {
       }
     },
   })
-  ctx.inject(['connection'], scope => {
+  ctx.inject(['connection'], (scope: Pick<Context, 'connection' | 'effect'>) => {
     registerFetchRoute(scope, {
       path: ROWS_PATH,
       methods: ['GET'],

@@ -60,7 +60,7 @@ const STYLES = `
 }
 `
 
-export function apply(ctx: Context): void {
+export function apply(ctx: Pick<Context, 'effect'>): void {
   if (!isPhone(navigator)) return
   ctx.effect(() => mountPluginStyle('dsh-mobile-full-sidebar', STYLES), 'dsh-mobile-full-sidebar: full-width drawer')
 }
