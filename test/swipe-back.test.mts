@@ -118,14 +118,87 @@ function fixture({ panel = 'plugins', drawerOpen = false, rightOpen = false, his
     restoreGlobals()
   }
   cleanups.push(dispose)
-  return { actions, state, listeners, dispose, swipe({ x = 5, dx = 55, dy = 0 } = {}) {
+  const start = (x = 5) => {
     listeners.get('touchstart')?.({ touches: [{ clientX: x, clientY: 0 }] })
-    const event = { touches: [{ clientX: x + dx, clientY: dy }], cancelable: true, preventDefault() {} }
-    listeners.get('touchmove')?.(event)
-    listeners.get('touchmove')?.(event)
+    return (dx: number, dy = 0, { fingers = 1, cancelable = true } = {}) => {
+      let prevented = false
+      listeners.get('touchmove')?.({
+        touches: Array.from({ length: fingers }, () => ({ clientX: x + dx, clientY: dy })),
+        cancelable,
+        preventDefault() { prevented = true },
+      })
+      return prevented
+    }
+  }
+  return { actions, state, listeners, dispose, start, swipe({ x = 5, dx = 55, dy = 0 } = {}) {
+    const move = start(x)
+    move(dx, dy)
+    move(dx, dy)
     listeners.get('touchend')?.()
   } }
 }
+
+test('drawer scrolling stays native even when a vertical gesture turns sideways', () => {
+  const { actions, start } = fixture({ drawerOpen: true })
+  const move = start(180)
+  assert.equal(move(9, 35), false)
+  assert.equal(move(80, 35), false)
+  assert.deepEqual(actions, [])
+})
+
+test('drawer dismissal waits for a clearly horizontal swipe in either direction', () => {
+  for (const sign of [-1, 1]) {
+    const { actions, start } = fixture({ drawerOpen: true })
+    const move = start(180)
+    assert.equal(move(sign * 8, 1), false)
+    assert.equal(move(sign * 50, 44), false)
+    assert.deepEqual(actions, [])
+    assert.equal(move(sign * 80, 44), true)
+    assert.deepEqual(actions, ['drawer'])
+  }
+})
+
+test('turning vertical, touch cancellation and a second finger each abandon a pending swipe', () => {
+  const { actions, start, listeners } = fixture({ drawerOpen: true })
+  const turn = start(180)
+  assert.equal(turn(-18, 3), true)
+  assert.equal(turn(-19, -40), false)
+  assert.equal(turn(-80, -40), false)
+  const cancel = start(180)
+  assert.equal(cancel(20), true)
+  listeners.get('touchcancel')?.()
+  assert.equal(cancel(60), false)
+  const pinch = start(180)
+  assert.equal(pinch(20), true)
+  assert.equal(pinch(60, 0, { fingers: 2 }), false)
+  assert.equal(pinch(80), false)
+  assert.deepEqual(actions, [])
+})
+
+test('native scrolling cannot turn into navigation after move events stop being cancelable', () => {
+  const { actions, start } = fixture({ drawerOpen: true })
+  const move = start(180)
+  assert.equal(move(9, 35, { cancelable: false }), false)
+  assert.equal(move(70, 30, { cancelable: false }), false)
+  const diagonal = start(180)
+  assert.equal(diagonal(12, 14, { cancelable: false }), false)
+  assert.equal(diagonal(90, 30), false)
+  assert.deepEqual(actions, [])
+})
+
+test('the left edge tolerates jitter but rejects a deliberate left swipe until the next gesture', () => {
+  const { actions, start } = fixture({ panel: null })
+  const left = start(20)
+  assert.equal(left(-13, 2), false)
+  assert.equal(left(60), false)
+  assert.deepEqual(actions, [])
+  const right = start(20)
+  assert.equal(right(-3, 2), false)
+  assert.equal(right(0, 4), false)
+  assert.equal(right(18, 4), true)
+  assert.equal(right(55, 6), true)
+  assert.deepEqual(actions, ['drawer'])
+})
 
 test('one swipe returns one Plugins level before returning to the conversation', () => {
   const { actions, state, swipe, dispose, listeners } = fixture()
@@ -205,12 +278,12 @@ test('drawer dismissal, right sidebar, and system history retain their prioritie
   assert.deepEqual(system.actions, [])
   system.state.overlay = false
   system.swipe({ x: 180, dx: -55 })
-  system.swipe()
+  assert.equal(system.start()(55), false)
   assert.deepEqual(system.actions, ['drawer'])
   const chat = fixture({ panel: null, rightOpen: true })
-  chat.swipe({ x: 60 })
-  chat.swipe({ dy: 70 })
-  chat.swipe({ dx: -55 })
+  assert.equal(chat.start(21)(55), false)
+  assert.equal(chat.start()(90, 46), false)
+  assert.equal(chat.start()(-55), false)
   assert.deepEqual(chat.actions, [])
   chat.swipe()
   chat.swipe()

@@ -10,6 +10,7 @@ const EDGE = 20
 const DISTANCE = 50
 const SLOP = 45
 const LOCK = 8
+const AXIS_RATIO = 1.5
 
 const PLUGIN_DETAIL = '[data-plugin-detail], [data-plugin-row-detail], [data-plugin-item-detail], [data-plugin-section-detail], [data-market-detail]'
 // The shipped Plugins page has no back service. Match its own button within the
@@ -97,19 +98,21 @@ export function apply(ctx: Context): void {
 
   const onMove = (event: TouchEvent) => {
     if (start === null) return
-    if (event.touches.length !== 1) {
+    if (event.touches.length !== 1 || !event.cancelable) {
       reset()
       return
     }
     const touch = event.touches[0]
     const dx = touch.clientX - start.x
-    const dy = touch.clientY - start.y
+    const dy = Math.abs(touch.clientY - start.y)
     const travel = start.close ? Math.abs(dx) : dx
-    if (travel <= 0 || Math.abs(dy) > SLOP) {
+    // Yield the rest of a scroll or wrong-way edge swipe, even if it turns later.
+    if (travel < -LOCK || dy > SLOP || (dy > LOCK && dy >= Math.abs(dx) * AXIS_RATIO)) {
       reset()
       return
     }
-    if (travel > LOCK && event.cancelable) event.preventDefault()
+    if (travel <= LOCK || travel < dy * AXIS_RATIO) return
+    event.preventDefault()
     if (travel >= DISTANCE) {
       const close = start.close
       reset()
