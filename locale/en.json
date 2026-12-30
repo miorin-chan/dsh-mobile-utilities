@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Mobile utilities",
+    "description": "On phones, widen the sidebar, swipe back and keep the title clear in the iOS Home Screen app. You can also tap to focus or collapse the message field.",
+    "detail": "docs/DETAIL.md"
+  }
+}

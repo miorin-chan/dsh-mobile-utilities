@@ -1,0 +1,15 @@
+- insert:
+    - id: dsh-mobile-utilities
+      name: '@miorin/dsh-mobile-utilities'
+    - id: dsh-mobile-full-sidebar
+      name: '@miorin/dsh-mobile-utilities/full-sidebar'
+    - id: dsh-ios-top-clearance
+      name: '@miorin/dsh-mobile-utilities/ios-top-clearance'
+    - id: dsh-swipe-back
+      name: '@miorin/dsh-mobile-utilities/swipe-back'
+    - id: dsh-mobile-composer-focus
+      name: '@miorin/dsh-mobile-utilities/composer-focus'
+      disabled: true
+    - id: dsh-mobile-composer-collapse
+      name: '@miorin/dsh-mobile-utilities/composer-collapse'
+      disabled: true

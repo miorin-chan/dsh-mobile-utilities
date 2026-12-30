@@ -1,0 +1,109 @@
+{
+  "name": "@miorin/dsh-mobile-utilities",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Five independent phone controls for the sidebar, iOS top spacing, swipe navigation, message field focus and collapsing the composer.",
+  "type": "module",
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "mobile",
+    "sidebar",
+    "swipe",
+    "composer",
+    "ios"
+  ],
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./full-sidebar": "./lib/full-sidebar.js",
+    "./full-sidebar/locale/*.json": "./subplugins/full-sidebar/locale/*.json",
+    "./full-sidebar/icon": "./subplugins/full-sidebar/icon.svg",
+    "./ios-top-clearance": "./lib/ios-top-clearance.js",
+    "./ios-top-clearance/locale/*.json": "./subplugins/ios-top-clearance/locale/*.json",
+    "./ios-top-clearance/icon": "./subplugins/ios-top-clearance/icon.svg",
+    "./swipe-back": "./lib/swipe-back.js",
+    "./swipe-back/locale/*.json": "./subplugins/swipe-back/locale/*.json",
+    "./swipe-back/icon": "./subplugins/swipe-back/icon.svg",
+    "./composer-focus": "./lib/composer-focus.js",
+    "./composer-focus/locale/*.json": "./subplugins/composer-focus/locale/*.json",
+    "./composer-focus/icon": "./subplugins/composer-focus/icon.svg",
+    "./composer-collapse": "./lib/composer-collapse.js",
+    "./composer-collapse/locale/*.json": "./subplugins/composer-collapse/locale/*.json",
+    "./composer-collapse/icon": "./subplugins/composer-collapse/icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "AGENTS.md",
+    "docs/README.md",
+    "docs/DETAIL.md",
+    "docs/DETAIL.zh.md",
+    "README.zh.md",
+    "DESIGN.md",
+    "atlas/settings.json",
+    "subplugins/",
+    "lib/",
+    "docs/assets/screenshots",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "dsh": ">=0.4.1-alpha.1 <0.4.2-0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-slots",
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-sidebar-right"
+      ]
+    }
+  },
+  "scripts": {
+    "build": "pnpm run build:tools && node scripts/build.mjs",
+    "build:tools": "tsc -p tsconfig.tools.json",
+    "prepare": "pnpm run build 1>&2",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "pnpm run build && pnpm run test:unit",
+    "test:unit": "node --test",
+    "check": "pnpm run build:tools && pnpm run test:unit && pnpm run typecheck && node scripts/build.mjs --check && node scripts/sync-types.mjs --check"
+  },
+  "devDependencies": {
+    "@deepseek-ai/cordis": "4.3.1-alpha.1",
+    "@deepseek-ai/dsh-client-connection": "0.4.1-alpha.1",
+    "@deepseek-ai/dsh-client-locale": "0.4.1-alpha.1",
+    "@deepseek-ai/dsh-client-store": "0.4.1-alpha.1",
+    "@deepseek-ai/dsh-client-ui-conversation": "0.4.1-alpha.1",
+    "@deepseek-ai/dsh-client-ui-layout": "0.4.1-alpha.1",
+    "@deepseek-ai/dsh-client-ui-primitives": "0.4.1-alpha.1",
+    "@deepseek-ai/dsh-client-ui-renderer": "0.4.1-alpha.1",
+    "@deepseek-ai/dsh-client-ui-session": "0.4.1-alpha.1",
+    "@deepseek-ai/dsh-client-ui-sidebar-right": "0.4.1-alpha.1",
+    "@deepseek-ai/dsh-client-ui-slots": "0.4.1-alpha.1",
+    "@miorin/dsh-client-micro-ui": "0.1.2",
+    "@miorin/dsh-http-bridge": "0.1.0",
+    "@miorin/dsh-plugin-test-kit": "0.1.2",
+    "@types/node": "22.20.5",
+    "@types/react": "19.3.3",
+    "esbuild": "0.28.2",
+    "jsdom": "26.1.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "5.7.3"
+  }
+}

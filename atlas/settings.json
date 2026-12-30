@@ -1,0 +1,404 @@
+{
+  "version": 1,
+  "owner": "@miorin/dsh-mobile-utilities",
+  "flags": {
+    "platforms": [
+      "mobile"
+    ]
+  },
+  "items": [
+    {
+      "id": "surface",
+      "control": "switch",
+      "row": ".",
+      "group": "@miorin/dsh-atlas-profile#shortcuts",
+      "surface": [
+        "mobile"
+      ],
+      "title": {
+        "en": "Mobile utilities",
+        "zh": "移动端工具",
+        "ja": "モバイルツール",
+        "de": "Mobilwerkzeuge",
+        "es": "Herramientas móviles",
+        "fr": "Outils mobiles",
+        "pt": "Ferramentas móveis",
+        "ru": "Мобильные инструменты"
+      },
+      "options": [
+        {
+          "id": "on",
+          "label": {
+            "de": "Ein",
+            "en": "On",
+            "es": "Activado",
+            "fr": "Activé",
+            "ja": "オン",
+            "pt": "Ativado",
+            "ru": "Вкл.",
+            "zh": "开启"
+          },
+          "target": {
+            "enabled": true
+          }
+        },
+        {
+          "id": "off",
+          "label": {
+            "de": "Aus",
+            "en": "Off",
+            "es": "Desactivado",
+            "fr": "Désactivé",
+            "ja": "オフ",
+            "pt": "Desativado",
+            "ru": "Выкл.",
+            "zh": "关闭"
+          },
+          "target": {
+            "enabled": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "full-sidebar",
+      "control": "switch",
+      "row": "./full-sidebar",
+      "group": "@miorin/dsh-atlas-profile#shortcuts",
+      "flags": {
+        "platforms": [
+          "mobile"
+        ]
+      },
+      "surface": [
+        "mobile"
+      ],
+      "title": {
+        "de": "Vollbreite mobile Seitenleiste",
+        "en": "Full-width mobile sidebar",
+        "es": "Barra lateral móvil a ancho completo",
+        "fr": "Barre latérale mobile pleine largeur",
+        "ja": "モバイルの全幅サイドバー",
+        "pt": "Barra lateral móvel em largura total",
+        "ru": "Полноширинная боковая панель на мобильных",
+        "zh": "移动端全宽侧栏"
+      },
+      "options": [
+        {
+          "id": "on",
+          "label": {
+            "de": "Ein",
+            "en": "On",
+            "es": "Activado",
+            "fr": "Activé",
+            "ja": "オン",
+            "pt": "Ativado",
+            "ru": "Вкл.",
+            "zh": "开启"
+          },
+          "target": {
+            "enabled": true
+          },
+          "requires": [
+            {
+              "item": "@miorin/dsh-mobile-utilities#surface",
+              "option": "on"
+            }
+          ]
+        },
+        {
+          "id": "off",
+          "label": {
+            "de": "Aus",
+            "en": "Off",
+            "es": "Desactivado",
+            "fr": "Désactivé",
+            "ja": "オフ",
+            "pt": "Desativado",
+            "ru": "Выкл.",
+            "zh": "关闭"
+          },
+          "target": {
+            "enabled": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "ios-top-clearance",
+      "control": "switch",
+      "row": "./ios-top-clearance",
+      "group": "@miorin/dsh-atlas-profile#shortcuts",
+      "flags": {
+        "platforms": [
+          "mobile"
+        ]
+      },
+      "surface": [
+        "mobile"
+      ],
+      "title": {
+        "de": "Oberer Abstand unter iOS",
+        "en": "iOS top clearance",
+        "es": "Margen superior en iOS",
+        "fr": "Marge supérieure sur iOS",
+        "ja": "iOSの上部余白",
+        "pt": "Margem superior no iOS",
+        "ru": "Верхний отступ в iOS",
+        "zh": "iOS 顶部留白"
+      },
+      "options": [
+        {
+          "id": "on",
+          "label": {
+            "de": "Ein",
+            "en": "On",
+            "es": "Activado",
+            "fr": "Activé",
+            "ja": "オン",
+            "pt": "Ativado",
+            "ru": "Вкл.",
+            "zh": "开启"
+          },
+          "target": {
+            "enabled": true
+          },
+          "requires": [
+            {
+              "item": "@miorin/dsh-mobile-utilities#surface",
+              "option": "on"
+            }
+          ]
+        },
+        {
+          "id": "off",
+          "label": {
+            "de": "Aus",
+            "en": "Off",
+            "es": "Desactivado",
+            "fr": "Désactivé",
+            "ja": "オフ",
+            "pt": "Desativado",
+            "ru": "Выкл.",
+            "zh": "关闭"
+          },
+          "target": {
+            "enabled": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "swipe-back",
+      "control": "switch",
+      "row": "./swipe-back",
+      "group": "@miorin/dsh-atlas-profile#shortcuts",
+      "flags": {
+        "platforms": [
+          "mobile"
+        ]
+      },
+      "surface": [
+        "mobile"
+      ],
+      "title": {
+        "de": "Zurückwischen",
+        "en": "Swipe back",
+        "es": "Deslizar para volver",
+        "fr": "Balayer pour revenir",
+        "ja": "スワイプで戻る",
+        "pt": "Deslizar para voltar",
+        "ru": "Смахивание назад",
+        "zh": "侧滑返回"
+      },
+      "options": [
+        {
+          "id": "on",
+          "label": {
+            "de": "Ein",
+            "en": "On",
+            "es": "Activado",
+            "fr": "Activé",
+            "ja": "オン",
+            "pt": "Ativado",
+            "ru": "Вкл.",
+            "zh": "开启"
+          },
+          "target": {
+            "enabled": true
+          },
+          "requires": [
+            {
+              "item": "@miorin/dsh-mobile-utilities#surface",
+              "option": "on"
+            }
+          ]
+        },
+        {
+          "id": "off",
+          "label": {
+            "de": "Aus",
+            "en": "Off",
+            "es": "Desactivado",
+            "fr": "Désactivé",
+            "ja": "オフ",
+            "pt": "Desativado",
+            "ru": "Выкл.",
+            "zh": "关闭"
+          },
+          "target": {
+            "enabled": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "composer-focus",
+      "control": "switch",
+      "row": "./composer-focus",
+      "group": "@miorin/dsh-atlas-profile#input",
+      "flags": {
+        "platforms": [
+          "mobile"
+        ],
+        "workflowImpact": {
+          "en": "On phones, tap the message field before typing after you open or switch sessions.",
+          "zh": "在手机上打开或切换会话后，要先点输入框才能打字。",
+          "ja": "スマートフォンでセッションを開いたり切り替えたりした後は、入力欄をタップしてから入力します。",
+          "de": "Auf Smartphones müssen Sie nach dem Öffnen oder Wechseln einer Sitzung erst auf das Eingabefeld tippen, um zu schreiben.",
+          "es": "En el móvil, al abrir o cambiar de sesión, debe tocar el campo de mensaje antes de escribir.",
+          "fr": "Sur téléphone, après l’ouverture ou le changement de session, touchez le champ de message avant d’écrire.",
+          "pt": "No celular, ao abrir ou trocar de sessão, toque no campo de mensagem antes de digitar.",
+          "ru": "На телефоне после открытия или смены сеанса сначала нажмите на поле сообщения, чтобы писать."
+        }
+      },
+      "surface": [
+        "mobile"
+      ],
+      "title": {
+        "de": "Zum Schreiben tippen",
+        "en": "Tap to focus",
+        "es": "Tocar para escribir",
+        "fr": "Toucher pour écrire",
+        "ja": "タップで入力開始",
+        "pt": "Toque para digitar",
+        "ru": "Ввод по касанию",
+        "zh": "点按输入框再聚焦"
+      },
+      "options": [
+        {
+          "id": "on",
+          "label": {
+            "de": "Ein",
+            "en": "On",
+            "es": "Activado",
+            "fr": "Activé",
+            "ja": "オン",
+            "pt": "Ativado",
+            "ru": "Вкл.",
+            "zh": "开启"
+          },
+          "target": {
+            "enabled": true
+          },
+          "requires": [
+            {
+              "item": "@miorin/dsh-mobile-utilities#surface",
+              "option": "on"
+            }
+          ]
+        },
+        {
+          "id": "off",
+          "label": {
+            "de": "Aus",
+            "en": "Off",
+            "es": "Desactivado",
+            "fr": "Désactivé",
+            "ja": "オフ",
+            "pt": "Desativado",
+            "ru": "Выкл.",
+            "zh": "关闭"
+          },
+          "target": {
+            "enabled": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "composer-collapse",
+      "control": "switch",
+      "row": "./composer-collapse",
+      "group": "@miorin/dsh-atlas-profile#input",
+      "flags": {
+        "platforms": [
+          "mobile"
+        ],
+        "workflowImpact": {
+          "en": "On phones, the message field of an existing conversation collapses to one line. Tap it to type. While it is open, the first tap on a message or navigation button only collapses it.",
+          "zh": "在手机上，已有对话的输入框默认收成一行，点开再输入。展开时，第一次点消息或导航按钮只会收起它。",
+          "ja": "スマートフォンでは、既存の会話の入力欄が 1 行に折りたたまれます。タップすると入力できます。開いているときにメッセージやナビゲーションボタンをタップすると、最初は入力欄が閉じるだけです。",
+          "de": "Auf Smartphones ist das Eingabefeld in bestehenden Chats auf eine Zeile eingeklappt. Tippen Sie darauf, um zu schreiben. Ist es geöffnet, klappt der erste Tipp auf eine Nachricht oder Navigationsschaltfläche es nur ein.",
+          "es": "En el móvil, el campo de mensaje de las conversaciones existentes se contrae a una línea. Tóquelo para escribir. Cuando está abierto, el primer toque en un mensaje o botón de navegación solo lo contrae.",
+          "fr": "Sur téléphone, le champ de message d’une conversation existante se réduit à une ligne. Touchez-le pour écrire. Lorsqu’il est ouvert, le premier appui sur un message ou un bouton de navigation ne fait que le replier.",
+          "pt": "No celular, o campo de mensagem de conversas existentes fica recolhido em uma linha. Toque nele para digitar. Quando está aberto, o primeiro toque em uma mensagem ou botão de navegação só o recolhe.",
+          "ru": "На телефоне поле сообщения в начатой беседе свёрнуто в одну строку. Нажмите на него, чтобы писать. Когда поле открыто, первое нажатие на сообщение или кнопку навигации только сворачивает его."
+        }
+      },
+      "surface": [
+        "mobile"
+      ],
+      "title": {
+        "de": "Eingabefeld einklappen",
+        "en": "Collapse composer",
+        "es": "Contraer el campo de mensaje",
+        "fr": "Replier le champ de message",
+        "ja": "入力欄を折りたたむ",
+        "pt": "Recolher o campo de mensagem",
+        "ru": "Свернуть поле ввода",
+        "zh": "收起输入框"
+      },
+      "options": [
+        {
+          "id": "on",
+          "label": {
+            "de": "Ein",
+            "en": "On",
+            "es": "Activado",
+            "fr": "Activé",
+            "ja": "オン",
+            "pt": "Ativado",
+            "ru": "Вкл.",
+            "zh": "开启"
+          },
+          "target": {
+            "enabled": true
+          },
+          "requires": [
+            {
+              "item": "@miorin/dsh-mobile-utilities#surface",
+              "option": "on"
+            }
+          ]
+        },
+        {
+          "id": "off",
+          "label": {
+            "de": "Aus",
+            "en": "Off",
+            "es": "Desactivado",
+            "fr": "Désactivé",
+            "ja": "オフ",
+            "pt": "Desativado",
+            "ru": "Выкл.",
+            "zh": "关闭"
+          },
+          "target": {
+            "enabled": false
+          }
+        }
+      ]
+    }
+  ]
+}
