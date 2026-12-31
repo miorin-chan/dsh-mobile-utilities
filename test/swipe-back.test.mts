@@ -141,21 +141,25 @@ function fixture({ panel = 'plugins', drawerOpen = false, rightOpen = false, his
 test('drawer scrolling stays native even when a vertical gesture turns sideways', () => {
   const { actions, start } = fixture({ drawerOpen: true })
   const move = start(180)
-  assert.equal(move(9, 35), false)
-  assert.equal(move(80, 35), false)
+  assert.equal(move(-9, 35), false)
+  assert.equal(move(-80, 35), false)
   assert.deepEqual(actions, [])
 })
 
-test('drawer dismissal waits for a clearly horizontal swipe in either direction', () => {
-  for (const sign of [-1, 1]) {
-    const { actions, start } = fixture({ drawerOpen: true })
-    const move = start(180)
-    assert.equal(move(sign * 8, 1), false)
-    assert.equal(move(sign * 50, 44), false)
-    assert.deepEqual(actions, [])
-    assert.equal(move(sign * 80, 44), true)
-    assert.deepEqual(actions, ['drawer'])
-  }
+test('the drawer ignores a right swipe until a new gesture starts', () => {
+  const { actions, start } = fixture({ drawerOpen: true })
+  assert.equal(start(180)(80), false)
+  const right = start(180)
+  assert.equal(right(18), false)
+  assert.equal(right(-80), false)
+  assert.deepEqual(actions, [])
+
+  const left = start(180)
+  assert.equal(left(8, 1), false)
+  assert.equal(left(-50, 44), false)
+  assert.deepEqual(actions, [])
+  assert.equal(left(-80, 44), true)
+  assert.deepEqual(actions, ['drawer'])
 })
 
 test('turning vertical, touch cancellation and a second finger each abandon a pending swipe', () => {
@@ -165,24 +169,24 @@ test('turning vertical, touch cancellation and a second finger each abandon a pe
   assert.equal(turn(-19, -40), false)
   assert.equal(turn(-80, -40), false)
   const cancel = start(180)
-  assert.equal(cancel(20), true)
+  assert.equal(cancel(-20), true)
   listeners.get('touchcancel')?.()
-  assert.equal(cancel(60), false)
+  assert.equal(cancel(-60), false)
   const pinch = start(180)
-  assert.equal(pinch(20), true)
-  assert.equal(pinch(60, 0, { fingers: 2 }), false)
-  assert.equal(pinch(80), false)
+  assert.equal(pinch(-20), true)
+  assert.equal(pinch(-60, 0, { fingers: 2 }), false)
+  assert.equal(pinch(-80), false)
   assert.deepEqual(actions, [])
 })
 
 test('native scrolling cannot turn into navigation after move events stop being cancelable', () => {
   const { actions, start } = fixture({ drawerOpen: true })
   const move = start(180)
-  assert.equal(move(9, 35, { cancelable: false }), false)
-  assert.equal(move(70, 30, { cancelable: false }), false)
+  assert.equal(move(-9, 35, { cancelable: false }), false)
+  assert.equal(move(-70, 30, { cancelable: false }), false)
   const diagonal = start(180)
-  assert.equal(diagonal(12, 14, { cancelable: false }), false)
-  assert.equal(diagonal(90, 30), false)
+  assert.equal(diagonal(-12, 14, { cancelable: false }), false)
+  assert.equal(diagonal(-90, 30), false)
   assert.deepEqual(actions, [])
 })
 

@@ -91,7 +91,7 @@ export function apply(ctx: PluginContext): void {
     const el = frame()
     if (el === null || overlayOpen()) return
     const touch = event.touches[0]
-    // An open drawer accepts dismissal from anywhere, in either direction.
+    // A left swipe can dismiss the open drawer from anywhere.
     const close = drawerOpen(el)
     if (!close && (!backEnabled || touch.clientX > EDGE)) return
     start = { x: touch.clientX, y: touch.clientY, close }
@@ -106,8 +106,8 @@ export function apply(ctx: PluginContext): void {
     const touch = event.touches[0]
     const dx = touch.clientX - start.x
     const dy = Math.abs(touch.clientY - start.y)
-    const travel = start.close ? Math.abs(dx) : dx
-    // Yield the rest of a scroll or wrong-way edge swipe, even if it turns later.
+    const travel = start.close ? -dx : dx
+    // Yield the rest of a scroll or wrong-way swipe, even if it turns later.
     if (travel < -LOCK || dy > SLOP || (dy > LOCK && dy >= Math.abs(dx) * AXIS_RATIO)) {
       reset()
       return

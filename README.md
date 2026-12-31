@@ -24,7 +24,7 @@ Turning off the main switch suspends all five together.
 | Collapse composer | Off | `dsh-mobile-composer-collapse` |
 
 The full-width drawer covers the backdrop.
-Close it with the sidebar button, `Esc` or a swipe in either direction.
+Swipe left anywhere to close it, or use the sidebar button or `Esc`.
 With the drawer closed, swipe right from the left edge to go back one level or open the session list.
 Browser tabs with history keep the system back gesture.
 Top clearance applies only to the iPhone Home Screen app up to 767 pixels wide.
