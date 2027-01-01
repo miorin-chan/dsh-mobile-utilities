@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import {
   assertEightLocaleParity,
   createTestContext,
+  installDomEnvironment,
   loadClientBundle,
 } from '@miorin/dsh-plugin-test-kit'
 
@@ -90,6 +91,45 @@ test('a computer keeps the native composer', t => {
   assert.equal(styles.length, 0)
   assert.equal(ctx.slots.has('conversation.composer.dock'), false)
   assert.equal(ctx.activeEffectCount, 0)
+})
+
+test('only a trusted edit in this conversation can bypass background dismissal', t => {
+  const dom = installDomEnvironment({
+    fromUrl: import.meta.url,
+    html: `<div data-conversation-content>
+      <div data-composer-seat></div>
+      <button data-dsh-composer-edit><span>Insert</span></button>
+      <button>Other</button>
+      <div data-conversation-content><button data-dsh-composer-edit>Nested</button></div>
+    </div>`,
+  })
+  t.after(() => dom.restore())
+  const seat = document.querySelector('[data-composer-seat]')
+  const [local, other, nested] = document.querySelectorAll('button')
+  const collapse = t.mock.fn()
+  // Capture the listener so the test can distinguish trusted input from script clicks.
+  const add = t.mock.method(document, 'addEventListener')
+  const dispose = plugin.__test.bindExpandedInteractions(seat, document, collapse, () => false)
+  t.after(dispose)
+  const onClick = add.mock.calls.find(call => call.arguments[0] === 'click').arguments[1]
+  const click = (target, isTrusted = true) => {
+    const event = {
+      type: 'click', target, isTrusted, prevented: false, stopped: false,
+      preventDefault() { this.prevented = true },
+      stopPropagation() { this.stopped = true },
+    }
+    const before = collapse.mock.callCount()
+    onClick(event)
+    return { prevented: event.prevented, stopped: event.stopped, collapses: collapse.mock.callCount() - before }
+  }
+
+  const background = { prevented: true, stopped: true, collapses: 1 }
+  assert.deepEqual(click(local.firstChild), { prevented: false, stopped: false, collapses: 0 })
+  assert.deepEqual(click(other), background)
+  assert.deepEqual(click(nested), background)
+  assert.deepEqual(click(local, false), background)
+  seat.innerHTML = '<span data-voice-activity></span>'
+  assert.deepEqual(click(local), { prevented: true, stopped: true, collapses: 0 })
 })
 
 test('expanded interactions collapse normally, yet keep composer open during voice activity', () => {

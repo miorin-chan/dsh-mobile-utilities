@@ -173,18 +173,40 @@ test('delayed fill, suggestion tap and caret', () => runDisposableWebProfile({
   const text = `document.querySelector('[data-composer-input]').textContent`
   await page.waitFor(`${text} === 'Edit this draft'`)
   assert.equal(await page.eval(`${state} === 'expanded' && ${focused}`), true, 'a tap restores focus')
+  await page.waitFor(`!document.querySelector('[data-dsh-mcc-clip]')`)
+
+  // The card's context is still background. Only a suggestion edits the composer.
+  await tap(page, bySel('.dshna-head'))
+  await page.waitFor(`${state} === 'collapsed' && !${focused}`)
+  await tap(page, bySel('.dsh-mcc-preview'))
+  await page.waitFor(`${state} === 'expanded' && ${focused} && !document.querySelector('[data-dsh-mcc-clip]')`)
+  await page.eval(`{
+    window.__editorBlurred = false
+    document.activeElement.addEventListener('blur', () => { window.__editorBlurred = true }, { once: true })
+  }`)
+  for (const { prompt } of suggestions) {
+    await tap(page, bySel(`.dshna-chip[title="${prompt}"]`))
+    await page.waitFor(`${state} === 'collapsed' || ${text} === ${JSON.stringify(prompt)}`)
+    assert.equal(await page.eval(`${state} === 'expanded' && ${focused}`), true, `tapping ${prompt} keeps editing`)
+    assert.equal(await page.eval(text), prompt)
+  }
   await page.session.send('Input.insertText', { text: '!' })
   await page.waitFor(`${text} === 'Edit this draft!'`)
-  await page.waitFor(`!document.querySelector('[data-dsh-mcc-clip]')`)
+  await tap(page, bySel('.dshna-chip[title="Background draft"]'))
+  const edited = 'Edit this draft!\n\nBackground draft'
+  await page.waitFor(`${text} === ${JSON.stringify(edited)}`)
+  assert.equal(await page.eval('window.__editorBlurred'), false, 'changing suggestions never blurs the editor')
+
   await page.key('Escape')
   await page.waitFor(`document.activeElement.matches('.dsh-mcc-preview')`)
   const retained = await page.eval(`new Promise(resolve => setTimeout(() => {
     const preview = document.activeElement
-    document.querySelector('.dshna-chip').click()
+    document.querySelector('.dshna-chip[title="Edit this draft"]').click()
     resolve(document.activeElement === preview)
   }, 0))`)
   assert.equal(retained, true, 'a fill during collapse must not take focus from the preview')
-  await page.waitFor(`document.querySelector('.dsh-mcc-preview')?.textContent.includes('Background draft')`)
+  await page.waitFor(`document.querySelector('.dsh-mcc-preview')?.textContent.endsWith('Edit this draft')`)
   await tap(page, bySel('.dsh-mcc-preview'))
   await page.waitFor(`${state} === 'expanded' && ${focused}`)
+  assert.equal(await page.eval(text), `${edited}\n\nEdit this draft`)
 }))

@@ -15,6 +15,8 @@ import { TRANSITION_MS } from './styles.js'
 
 type Props = PropsLocale<typeof NS> & PropsRuntime<'conversation.composer.dock'>
 
+const CONVERSATION = '[data-conversation-content]'
+const EDIT_BUTTON = 'button[data-dsh-composer-edit]:enabled'
 const SEAT = '[data-composer-seat]'
 const CARD = '[data-composer-card]'
 const DOCK = '[data-composer-dock]'
@@ -53,7 +55,7 @@ const NON_COLLAPSING = [
 const CLIP_RELEASE_MS = TRANSITION_MS + 40
 
 function isMainConversation(seat: HTMLElement): boolean {
-  const content = seat.closest('[data-conversation-content]')
+  const content = seat.closest(CONVERSATION)
   return content?.getAttribute('data-conversation-variant') === 'main'
 }
 
@@ -149,16 +151,26 @@ export function bindExpandedInteractions(
   collapse: () => void,
   isPopupOpen: () => boolean = hasOpenPopup,
 ): () => void {
-  const onDocumentClick = (event: MouseEvent): void => {
+  const view = seat.closest(CONVERSATION)
+  const onDocumentAction = (event: MouseEvent): void => {
     const target = event.target
     if (!(target instanceof Element)) return
+    const edit = event.isTrusted && view !== null && target.closest(EDIT_BUTTON) !== null
+      && target.closest(CONVERSATION) === view
+    if (event.type === 'mousedown' && !edit) return
     if (target.closest(OVERLAY) !== null) return
     if (isPopupOpen()) return
     if (seat.contains(target) && target.closest(NON_COLLAPSING) !== null) return
+    const voiceActive = hasVoiceActivity(seat)
+    if (event.type === 'mousedown') {
+      // A tap can move focus to the button before click. Keep the keyboard and selection in place.
+      if (!voiceActive && event.button === 0 && seat.querySelector(`${INPUT}:focus`)) event.preventDefault()
+      return
+    }
+    if (edit && !voiceActive) return
     event.preventDefault()
     event.stopPropagation()
-    if (hasVoiceActivity(seat)) return
-    collapse()
+    if (!voiceActive) collapse()
   }
   const onKeyDown = (event: KeyboardEvent): void => {
     if (event.key !== 'Escape' || event.defaultPrevented) return
@@ -167,10 +179,12 @@ export function bindExpandedInteractions(
     event.stopPropagation()
     collapse()
   }
-  doc.addEventListener('click', onDocumentClick, true)
+  doc.addEventListener('mousedown', onDocumentAction, true)
+  doc.addEventListener('click', onDocumentAction, true)
   seat.addEventListener('keydown', onKeyDown)
   return () => {
-    doc.removeEventListener('click', onDocumentClick, true)
+    doc.removeEventListener('mousedown', onDocumentAction, true)
+    doc.removeEventListener('click', onDocumentAction, true)
     seat.removeEventListener('keydown', onKeyDown)
   }
 }
@@ -181,7 +195,7 @@ export function bindExpandedInteractions(
  * only. The host owns selection restoration, so never focus it a second time.
  */
 function bindEditRequests(seat: HTMLElement, reveal: () => void): () => void {
-  const view = seat.closest('[data-conversation-content]')
+  const view = seat.closest(CONVERSATION)
   const activating = 'data-dsh-mcc-activating'
   let click: MouseEvent | undefined
   let timer: number | undefined
@@ -194,7 +208,7 @@ function bindEditRequests(seat: HTMLElement, reveal: () => void): () => void {
   const onClick = (event: MouseEvent): void => {
     const target = event.target
     if (!event.isTrusted || !(target instanceof Element) || seat.contains(target)) return
-    if (target.closest('[data-conversation-content]') !== view || !target.closest('button, [role="button"]')) return
+    if (target.closest(CONVERSATION) !== view || !target.closest('button, [role="button"]')) return
     if (target.closest('[role="dialog"], [inert]')) return
     click = event
     seat.setAttribute(activating, '')
