@@ -31,7 +31,8 @@ test('the five Atlas switches resolve to the corresponding Host and Client rows'
       registrations.add(row)
       return () => { registrations.delete(row) }
     } })
-    const row = await ctx.use(await import(`${pkg}/${id}`))
+    const row = ctx.use(await import(`${pkg}/${id}`))
+    await row
     assert.deepEqual([...registrations], [id])
     await row.dispose()
     assert.equal(registrations.size, 0)
@@ -83,14 +84,18 @@ test('live Host toggles change only the matching Client scope and release the st
     await server.fiber.dispose()
     dom.restore()
   })
-  const sidebar = await server.use(await import(`${pkg}/full-sidebar`))
-  const root = await server.use(host)
-  const page = await client.use(plugin)
+  const sidebar = server.use(await import(`${pkg}/full-sidebar`))
+  await sidebar
+  const root = server.use(host)
+  await root
+  const page = client.use(plugin)
+  await page
   await setImmediate()
   const [original] = styles()
   assert.equal(styles().length, 1)
   assert.match(original.textContent, /data-sidebar-drawer/)
-  const clearance = await server.use(await import(`${pkg}/ios-top-clearance`))
+  const clearance = server.use(await import(`${pkg}/ios-top-clearance`))
+  await clearance
   await setImmediate()
   assert.equal(styles().length, 2)
   assert.ok(styles()[0] === original)

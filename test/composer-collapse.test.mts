@@ -226,3 +226,37 @@ test('expanded interactions collapse normally, yet keep composer open during voi
     else globalThis.Element = prevElement
   }
 })
+
+test('expanded composer resize button stays interactive inside the card while mask clicks still collapse', t => {
+  const dom = installDomEnvironment({
+    fromUrl: import.meta.url,
+    html: `<div data-conversation-content>
+      <div data-composer-seat data-dsh-mcc-state="expanded">
+        <div data-composer-card data-composer-expanded data-composer-expandable>
+          <div class="draft">
+            <div data-input-scroll><div data-composer-input contenteditable="true"></div></div>
+            <button type="button" aria-label="Collapse composer" aria-expanded="true"></button>
+          </div>
+        </div>
+      </div>
+      <div class="background"></div>
+    </div>`,
+  })
+  t.after(() => dom.restore())
+  const seat = document.querySelector<HTMLElement>('[data-composer-seat]')!
+  const resizeButton = seat.querySelector<HTMLButtonElement>('button[aria-expanded="true"]')!
+  const background = document.querySelector<HTMLElement>('.background')!
+  const collapse = t.mock.fn()
+  const dispose = plugin.__test.bindExpandedInteractions(seat, document, collapse, () => false)
+  t.after(dispose)
+
+  const resizeClick = new dom.window.MouseEvent('click', { bubbles: true, cancelable: true })
+  resizeButton.dispatchEvent(resizeClick)
+  assert.equal(resizeClick.defaultPrevented, false)
+  assert.equal(collapse.mock.callCount(), 0)
+
+  const bgClick = new dom.window.MouseEvent('click', { bubbles: true, cancelable: true })
+  background.dispatchEvent(bgClick)
+  assert.equal(bgClick.defaultPrevented, true)
+  assert.equal(collapse.mock.callCount(), 1)
+})

@@ -23,7 +23,7 @@ function readRows(data: string): Set<Row> | undefined {
   return new Set(value)
 }
 
-export function apply(ctx: Pick<Context, 'effect' | 'logger' | 'registry'>): void {
+export function apply(ctx: Pick<Context, 'effect' | 'logger' | 'use'>): void {
   if (!isPhone(navigator)) return
   ctx.effect(() => {
     const mounted = new Map<Row, Fiber>()
@@ -35,7 +35,7 @@ export function apply(ctx: Pick<Context, 'effect' | 'logger' | 'registry'>): voi
         for (const row of ROWS) {
           const fiber = mounted.get(row)
           if (rows.has(row)) {
-            if (!fiber) mounted.set(row, ctx.registry.use(features[row]))
+            if (!fiber) mounted.set(row, ctx.use(features[row]))
           } else if (fiber) {
             mounted.delete(row)
             void fiber.dispose().catch(error => ctx.logger.error(error))
