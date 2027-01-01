@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Deslizar para voltar",
-    "description": "Na interface web do celular, deslize para a direita a partir da borda esquerda para voltar ou, se não houver para onde voltar, abrir a lista de sessões."
+    "description": "No celular, deslize da borda esquerda para a direita para voltar ou abrir a lista de sessões. Na conversa, deslize da borda direita para a esquerda para abrir a barra lateral direita e da borda esquerda para a direita para fechá-la."
   }
 }

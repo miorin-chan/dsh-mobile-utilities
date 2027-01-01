@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Swipe back",
-    "description": "In the phone web interface, swipe right from the left edge to go back, or to open the session list when there is nowhere to go back to."
+    "description": "On your phone, swipe right from the left edge to go back or open the session list. In a chat, swipe left from the right edge to open the right sidebar and right from the left edge to close it."
   }
 }

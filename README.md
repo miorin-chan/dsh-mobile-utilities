@@ -25,8 +25,12 @@ Turning off the main switch suspends all five together.
 
 The full-width drawer covers the backdrop.
 Swipe left anywhere to close it, or use the sidebar button or `Esc`.
-With the drawer closed, swipe right from the left edge to go back one level or open the session list.
-Browser tabs with history keep the system back gesture.
+In a conversation, swipe left from the right edge to open the right sidebar.
+Swipe right from the left edge to close it. Swipes in the middle stay with the tool you’re using.
+With both sidebars closed, swipe right from the left edge to go back one level or open the session list.
+Browser tabs with history keep both edges for back and forward navigation.
+Use the sidebar buttons there.
+
 Top clearance applies only to the iPhone Home Screen app up to 767 pixels wide.
 
 **Tap to focus** lets you read before typing.

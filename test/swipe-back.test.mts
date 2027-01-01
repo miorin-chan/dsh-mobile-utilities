@@ -43,13 +43,15 @@ function fixture({ panel = 'plugins', drawerOpen = false, rightOpen = false, his
   const element = { getClientRects: () => [{}] }
   const state: {
     panel: string | null
+    history: number
+    session: string | undefined
     drawerOpen: boolean
     rightOpen: boolean
     overlay: boolean
     pages: string[]
     disabled?: boolean
     missingButton?: boolean
-  } = { panel, drawerOpen, rightOpen, overlay: false, pages: [] }
+  } = { panel, history, session: 'chat', drawerOpen, rightOpen, overlay: false, pages: [] }
   const button = Object.assign({}, element, {
     click() { actions.push(`back:${state.pages.pop()}`) },
     closest: () => null,
@@ -73,7 +75,8 @@ function fixture({ panel = 'plugins', drawerOpen = false, rightOpen = false, his
   const main = { querySelector: (selector: string) => ({ '[data-plugin-panel]': state.panel === 'plugins' ? pluginPanel ?? plugins : null,
     '[data-testid="task-manager-page"]': state.panel === 'schedules' ? schedules : null })[selector] ?? null }
   const frame = {
-    hasAttribute: (name: string) => name === 'data-sidebar-collapsed' ? !state.drawerOpen : !state.rightOpen,
+    // Fullscreen tools occupy no grid column, even while visible.
+    hasAttribute: (name: string) => name === 'data-sidebar-collapsed' ? !state.drawerOpen : name === 'data-rightbar-collapsed',
     querySelector: () => main,
   }
   const drawerModal = { ...element, matches: (selector: string) => selector === '[data-shortcut-modal="sidebar"]' }
@@ -91,9 +94,10 @@ function fixture({ panel = 'plugins', drawerOpen = false, rightOpen = false, his
     document,
     KeyboardEvent,
     window: {
+      innerWidth: 390,
       navigator: { standalone, userAgent },
       matchMedia: () => ({ matches: false }),
-      history: { length: history },
+      history: { get length() { return state.history } },
       getComputedStyle: () => ({ visibility: 'visible' }),
     },
   })
@@ -105,7 +109,15 @@ function fixture({ panel = 'plugins', drawerOpen = false, rightOpen = false, his
         selectPanel: (panelId: string | null) => { state.panel = panelId; actions.push('conversation') },
         toggleSidebar: () => { state.drawerOpen = !state.drawerOpen; actions.push('drawer') },
       },
-      sidebarRight: { toggleExpanded: () => { state.rightOpen = false; actions.push('rightbar') } },
+      sidebarRight: {
+        mounted: { getSnapshot: () => state.panel === null ? state.session : undefined },
+        isExpanded: () => state.rightOpen,
+        toggleExpanded() {
+          assert.ok(state.session && state.panel === null)
+          state.rightOpen = !state.rightOpen
+          actions.push('rightbar')
+        },
+      },
     },
   })
   bundle.plugin.features['swipe-back'].apply(ctx)
@@ -273,6 +285,50 @@ test('Schedules detail uses the page Escape handler before the panel closes', ()
   assert.deepEqual(actions, ['back:schedule'])
   swipe()
   assert.deepEqual(actions, ['back:schedule', 'conversation'])
+})
+
+test('the right edge opens tools once, leaving the middle and far edge of fullscreen tools alone', () => {
+  const { actions, start, state } = fixture({ panel: null, standalone: true, history: 3 })
+  assert.equal(start(369)(-80), false)
+  const outward = start(370)
+  assert.equal(outward(12), false)
+  assert.equal(outward(-70), false)
+  const inward = start(370)
+  assert.equal(inward(-50), true)
+  assert.equal(inward(-100), false)
+  assert.equal(state.rightOpen, true)
+  assert.equal(start(200)(80), false)
+  assert.equal(start(385)(-80), false)
+  assert.deepEqual(actions, ['rightbar'])
+})
+
+test('opening tools requires a current conversation and yields to panels and browser navigation', () => {
+  const { state, start, actions } = fixture()
+  assert.equal(start(385)(-60), false)
+  state.panel = null
+  state.session = undefined
+  assert.equal(start(385)(-60), false)
+  state.session = 'chat'
+  state.history = 2
+  assert.equal(start(385)(-60), false)
+  assert.deepEqual(actions, [])
+})
+
+test('a pending edge swipe cannot toggle a different session or reverse a native sidebar change', () => {
+  const { state, start, actions } = fixture({ panel: null })
+  const changeSession = start(385)
+  state.session = 'other'
+  changeSession(-60)
+  const open = start(385)
+  state.rightOpen = true
+  open(-60)
+  const close = start(5)
+  state.rightOpen = false
+  close(60)
+  const interrupted = start(385)
+  state.overlay = true
+  assert.equal(interrupted(-60), false)
+  assert.deepEqual(actions, [])
 })
 
 test('drawer dismissal, right sidebar, and system history retain their priorities', () => {

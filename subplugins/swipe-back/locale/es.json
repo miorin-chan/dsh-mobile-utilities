@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Deslizar para volver",
-    "description": "En la interfaz web del teléfono, deslice hacia la derecha desde el borde izquierdo para volver o, si no hay adónde volver, abrir la lista de sesiones."
+    "description": "En el teléfono, deslice hacia la derecha desde el borde izquierdo para volver o abrir la lista de sesiones. En una conversación, deslice desde el borde derecho hacia la izquierda para abrir la barra lateral derecha y desde el izquierdo hacia la derecha para cerrarla."
   }
 }

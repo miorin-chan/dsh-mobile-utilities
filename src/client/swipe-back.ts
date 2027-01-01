@@ -13,6 +13,8 @@ const SLOP = 45
 const LOCK = 8
 const AXIS_RATIO = 1.5
 
+type Swipe = 'close-drawer' | 'open-drawer' | 'back-panel' | 'open-tools' | 'close-tools'
+
 const PLUGIN_DETAIL = '[data-plugin-detail], [data-plugin-row-detail], [data-plugin-item-detail], [data-plugin-section-detail], [data-market-detail]'
 // The shipped Plugins page has no back service. Match its own button within the
 // appropriate view by CSS module local name, independent of build hash and locale.
@@ -53,11 +55,8 @@ function backWithinPanel(panel: Element): boolean {
 
 export function apply(ctx: PluginContext): void {
   if (!isPhone(window.navigator)) return
-  // A browser tab with history behind it belongs to the system gesture.
   const standalone = (window.navigator as Navigator & { standalone?: boolean }).standalone === true
     || matchesMedia('(display-mode: standalone)', window)
-  const backEnabled = standalone || window.history.length <= 1
-  let start: { x: number; y: number; close: boolean } | null = null
 
   const frame = () => document.querySelector('[data-sidebar-drawer]')
   const drawerOpen = (el: Element) => !el.hasAttribute('data-sidebar-collapsed')
@@ -66,22 +65,48 @@ export function apply(ctx: PluginContext): void {
   const overlayOpen = () => [...document.querySelectorAll('[aria-modal="true"], [role="menu"]')]
     .some((element) => !element.matches('[data-shortcut-modal="sidebar"]') && visible(element))
 
-  const back = (el: Element) => {
-    if (drawerOpen(el)) {
-      ctx.layout.toggleSidebar()
-      return
+  const gesture = (el: Element, x: number, y: number) => {
+    const rightEdge = x >= window.innerWidth - EDGE
+    const atEdge = x <= EDGE || rightEdge
+    // History can grow while the plugin is running. Reserve both edges for the browser.
+    if (atEdge && !standalone && window.history.length > 1) return null
+    const drawer = drawerOpen(el)
+    if (!atEdge && !drawer) return null
+
+    const session = ctx.sidebarRight.mounted.getSnapshot()
+    const panel = ctx.layout.panelInfo.getSnapshot().activePanelId
+    let action: Swipe
+    if (drawer) action = 'close-drawer'
+    else if (rightEdge) {
+      if (panel !== null || session === undefined || ctx.sidebarRight.isExpanded()) return null
+      action = 'open-tools'
+    } else if (panel !== null) action = 'back-panel'
+    else {
+      // Fullscreen tools do not reserve a grid column, even when expanded.
+      action = ctx.sidebarRight.isExpanded() ? 'close-tools' : 'open-drawer'
     }
-    if (ctx.layout.panelInfo.getSnapshot().activePanelId !== null) {
-      const panel = el.querySelector('[data-global-panel]:not([data-global-panel="false"])')
-      if (panel !== null && !backWithinPanel(panel)) ctx.layout.selectPanel(null)
-      return
-    }
-    if (!el.hasAttribute('data-rightbar-collapsed')) {
-      ctx.sidebarRight.toggleExpanded()
-      return
-    }
-    ctx.layout.toggleSidebar()
+    return { x, y, session, panel, action }
   }
+
+  const perform = (el: Element, action: Swipe) => {
+    switch (action) {
+      case 'close-drawer':
+      case 'open-drawer':
+        ctx.layout.toggleSidebar()
+        break
+      case 'open-tools':
+      case 'close-tools':
+        ctx.sidebarRight.toggleExpanded()
+        break
+      case 'back-panel': {
+        const panel = el.querySelector('[data-global-panel]:not([data-global-panel="false"])')
+        if (panel !== null && !backWithinPanel(panel)) ctx.layout.selectPanel(null)
+        break
+      }
+    }
+  }
+
+  let start: ReturnType<typeof gesture> = null
 
   const reset = () => { start = null }
 
@@ -91,10 +116,7 @@ export function apply(ctx: PluginContext): void {
     const el = frame()
     if (el === null || overlayOpen()) return
     const touch = event.touches[0]
-    // A left swipe can dismiss the open drawer from anywhere.
-    const close = drawerOpen(el)
-    if (!close && (!backEnabled || touch.clientX > EDGE)) return
-    start = { x: touch.clientX, y: touch.clientY, close }
+    start = gesture(el, touch.clientX, touch.clientY)
   }
 
   const onMove = (event: TouchEvent) => {
@@ -106,19 +128,24 @@ export function apply(ctx: PluginContext): void {
     const touch = event.touches[0]
     const dx = touch.clientX - start.x
     const dy = Math.abs(touch.clientY - start.y)
-    const travel = start.close ? -dx : dx
+    const travel = start.action === 'close-drawer' || start.action === 'open-tools' ? -dx : dx
     // Yield the rest of a scroll or wrong-way swipe, even if it turns later.
     if (travel < -LOCK || dy > SLOP || (dy > LOCK && dy >= Math.abs(dx) * AXIS_RATIO)) {
       reset()
       return
     }
     if (travel <= LOCK || travel < dy * AXIS_RATIO) return
+    const el = frame()
+    const current = el && gesture(el, start.x, start.y)
+    if (!el || !current || current.action !== start.action || current.session !== start.session
+        || current.panel !== start.panel || overlayOpen()) {
+      reset()
+      return
+    }
     event.preventDefault()
     if (travel >= DISTANCE) {
-      const close = start.close
       reset()
-      const el = frame()
-      if (el !== null && drawerOpen(el) === close && !overlayOpen()) back(el)
+      perform(el, current.action)
     }
   }
 
